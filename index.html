@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b12">
+<title>IPA Drop — iOS Installer</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel2:#171d2d;--line:#283149;--muted:#9aa5bd;--text:#f4f6ff;--blue:#6c8cff;--cyan:#56d6e8;--green:#42d69a;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -180px,#26396e 0%,transparent 65%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{width:min(720px,100%);margin:auto;padding:26px 18px 54px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#7594ff,#54d8e8);display:grid;place-items:center;color:#07101d;font-size:20px;font-weight:900}.tag{font-size:11px;color:#b8c6e9;border:1px solid #34415f;border-radius:99px;padding:5px 10px}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;letter-spacing:-1.5px;margin:0 0 12px}.grad{background:linear-gradient(90deg,#8ca7ff,#63dce8);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);max-width:560px;margin:0 0 25px}.card{background:linear-gradient(180deg,rgba(22,28,44,.97),rgba(15,19,31,.97));border:1px solid var(--line);border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 18px 60px #0003}.section{font-size:13px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#b9c8ed;margin:0 0 14px}.drop{border:1.5px dashed #53658d;background:#0d1322;border-radius:17px;padding:26px 16px;text-align:center;cursor:pointer;transition:.2s}.drop:focus,.drop:hover{border-color:var(--cyan);background:#111c30}.drop strong{display:block;font-size:16px;margin:9px 0 3px}.drop small{color:var(--muted)}.cloud{font-size:30px}.fileinfo{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#0b1020;color:#dce5ff;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:12px;color:#aeb9d0;margin:14px 0 6px}input{width:100%;border:1px solid #303b55;background:#0b1020;color:var(--text);border-radius:11px;padding:12px 13px;font:inherit;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6c8cff20}input[type=file]{display:none}.hint{font-size:12px;color:var(--muted);margin-top:6px}.btn{width:100%;border:0;border-radius:13px;padding:14px 16px;font:700 15px inherit;color:#07101d;background:linear-gradient(100deg,#8ba5ff,#55d7e6);cursor:pointer;margin-top:17px}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#222b40;color:#e7edff;border:1px solid #384665}.status{display:none;margin-top:14px;padding:13px;border-radius:12px;background:#0b1020;border:1px solid #303b55;color:#cbd7f2;white-space:pre-wrap;overflow-wrap:anywhere}.status.error{border-color:#713747;color:#ffb4bf}.status.ok{border-color:#28634f;color:#a8f0d2}.steps{display:grid;gap:12px}.step{display:flex;gap:12px;color:#c4cde0;font-size:13px}.num{flex:none;width:25px;height:25px;border-radius:9px;background:#202b47;color:#9db2ff;display:grid;place-items:center;font-weight:800}.warning{font-size:12px;color:#aab5ca;background:#0d1322;border:1px solid #29344b;padding:12px;border-radius:12px;margin-top:13px}.footer{text-align:center;color:#74809a;font-size:11px;margin-top:24px}a{color:#9bb2ff} @media(max-width:520px){.wrap{padding:20px 14px 40px}.card{padding:16px}.grid{grid-template-columns:1fr}.top{margin-bottom:28px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div class="brand"><div class="logo">↓</div><span>IPA DROP</span></div><span class="tag">GITHUB · OTA</span></header>
+  <h1>Your IPA.<br><span class="grad">One install link.</span></h1>
+  <p class="sub">Upload a signed IPA to a GitHub Release and publish its install manifest to your GitHub Pages site. Then open the install link in Safari.</p>
+
+  <section class="card">
+    <p class="section">01 · Choose your app</p>
+    <label class="drop" id="drop" tabindex="0" for="ipa">
+      <div class="cloud">☁️</div><strong>Tap to choose an IPA</strong><small>Choose an .ipa file from the iPhone Files app</small>
+      <input id="ipa" type="file" accept=".ipa,application/octet-stream">
+    </label>
+    <div class="fileinfo" id="fileinfo"></div>
+    <div class="grid">
+      <div><label for="appName">App name</label><input id="appName" placeholder="My App"></div>
+      <div><label for="bundle">Bundle identifier</label><input id="bundle" placeholder="com.example.myapp" autocapitalize="none"></div>
+      <div><label for="version">App version</label><input id="version" placeholder="1.0"></div>
+      <div><label for="build">Build version</label><input id="build" placeholder="1"></div>
+    </div>
+    <p class="hint">Use the exact bundle ID and version embedded in the IPA. This page does not inspect or sign the app.</p>
+  </section>
+
+  <section class="card">
+    <p class="section">02 · GitHub setup</p>
+    <label for="repo">Repository (owner/repo)</label><input id="repo" placeholder="yourusername/ipa-installer" autocapitalize="none">
+    <div class="grid">
+      <div><label for="branch">Pages branch</label><input id="branch" value="main" autocapitalize="none"></div>
+      <div><label for="tagname">Release tag</label><input id="tagname" value="ios-app-v1" autocapitalize="none"></div>
+    </div>
+    <label for="token">GitHub fine-grained token</label><input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
+    <p class="hint">Token is kept only in this page's memory and sent directly to api.github.com. Never paste it into a public/shared device.</p>
+    <div class="warning">Create a fine-grained token for this repository with <b>Contents: Read and write</b> and <b>Metadata: Read-only</b>. The repository must have GitHub Pages enabled from the selected branch. This site commits <code>manifest.plist</code> to that branch.</div>
+    <button class="btn" id="publish">Upload IPA &amp; create install link</button>
+    <div class="status" id="status" role="status"></div>
+  </section>
+
+  <section class="card">
+    <p class="section">How to use it</p>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><span>Create a public GitHub repository and enable Pages: <b>Settings → Pages → Deploy from a branch</b>, choose your branch and <code>/(root)</code>.</span></div>
+      <div class="step"><span class="num">2</span><span>Host this <code>index.html</code> in that repository. Wait until its Pages site is live.</span></div>
+      <div class="step"><span class="num">3</span><span>Choose the signed IPA, fill in its exact app details, repository, and token, then publish.</span></div>
+      <div class="step"><span class="num">4</span><span>Open the generated <b>itms-services</b> link in Safari on the iPhone to start installation.</span></div>
+    </div>
+  </section>
+  <p class="footer">IPA DROP · Static GitHub Pages frontend · No signing service included</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let selectedFile = null;
+$('ipa').addEventListener('change', e => {
+  selectedFile = e.target.files && e.target.files[0];
+  if (selectedFile) {
+    $('fileinfo').style.display = 'block';
+    $('fileinfo').textContent = selectedFile.name + ' · ' + (selectedFile.size/1024/1024).toFixed(1) + ' MB';
+  }
+});
+$('drop').addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ipa').click();}});
+function show(message, type='') {
+  const el=$('status'); el.style.display='block'; el.className='status '+type; el.textContent=message;
+}
+function enc(s){return encodeURIComponent(s);}
+async function api(path, token, options={}) {
+  const res=await fetch('https://api.github.com'+path,{...options,headers:{
+    'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,
+    'X-GitHub-Api-Version':'2022-11-28',...(options.headers||{})
+  }});
+  const body=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(body.message||('GitHub API error '+res.status));
+  return body;
+}
+$('publish').addEventListener('click', async()=>{
+  const file=selectedFile, name=$('appName').value.trim(), bundle=$('bundle').value.trim(),
+    version=$('version').value.trim(), build=$('build').value.trim()||version,
+    repo=$('repo').value.trim(), branch=$('branch').value.trim()||'main',
+    tag=$('tagname').value.trim(), token=$('token').value.trim();
+  if(!file||!file.name.toLowerCase().endsWith('.ipa')) return show('Choose an .ipa file first.','error');
+  if(!name||!bundle||!version||!repo||!tag||!token) return show('Fill in all required fields.','error');
+  if(!/^[^/]+\/[^/]+$/.test(repo)) return show('Repository must look like owner/repo.','error');
+  if(file.size>190*1024*1024) return show('This browser uploader is limited to IPA files under 190 MB. Use GitHub Releases upload manually for larger files.','error');
+  const btn=$('publish'); btn.disabled=true;
+  try {
+    show('Checking repository access…');
+    const [owner, repoName]=repo.split('/');
+    const repository=await api('/repos/'+enc(owner)+'/'+enc(repoName),token);
+    const defaultBranch=branch||repository.default_branch;
+    let rel;
+    try {
+      rel=await api('/repos/'+enc(owner)+'/'+enc(repoName)+'/releases/tags/'+enc(tag),token);
+    } catch(e) {
+      rel=await api('/repos/'+enc(owner)+'/'+enc(repoName)+'/releases',token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tag_name:tag,name:name+' '+version,draft:false,prerelease:false})});
+    }
+    show('Uploading IPA to GitHub Release…');
+    const uploadBase=rel.upload_url.split('{')[0];
+    const uploaded=await fetch(uploadBase+'?name='+enc(file.name),{method:'POST',headers:{
+      'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json',
+      'Content-Type':'application/octet-stream','X-GitHub-Api-Version':'2022-11-28'
+    },body:file});
+    const asset=await uploaded.json().catch(()=>({}));
+    if(!uploaded.ok) throw new Error(asset.message||'IPA upload failed. Check token permissions and release tag.');
+    const ipaUrl=asset.browser_download_url;
+    const pagesBase='https://'+owner.toLowerCase()+'.github.io/'+repoName+'/';
+    const manifest=`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>items</key><array><dict><key>assets</key><array>
+<dict><key>kind</key><string>software-package</string><key>url</key><string>${ipaUrl.replace(/&/g,'&amp;')}</string></dict>
+</array><key>metadata</key><dict>
+<key>bundle-identifier</key><string>${bundle.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</string>
+<key>bundle-version</key><string>${version.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</string>
+<key>kind</key><string>software</string><key>title</key><string>${name.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</string>
+</dict></dict></array></dict></plist>`;
+    show('Publishing manifest.plist to your Pages branch…');
+    let sha;
+    try { const old=await api('/repos/'+enc(owner)+'/'+enc(repoName)+'/contents/manifest.plist?ref='+enc(defaultBranch),token); sha=old.sha; } catch(e) {}
+    await api('/repos/'+enc(owner)+'/'+enc(repoName)+'/contents/manifest.plist',token,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      message:'Publish OTA install manifest for '+name,content:btoa(unescape(encodeURIComponent(manifest))),branch:defaultBranch,...(sha?{sha}:{})
+    })});
+    const manifestUrl=pagesBase+'manifest.plist';
+    const installUrl='itms-services://?action=download-manifest&url='+enc(manifestUrl);
+    show('Upload complete. GitHub Pages may take a minute to publish the manifest.\n\nINSTALL LINK:\n'+installUrl+'\n\nIf it does not open yet, wait for Pages deployment, then tap the link again.\n\nIPA release: '+ipaUrl,'ok');
+    const link=document.createElement('a'); link.href=installUrl; link.textContent='Tap here to install'; link.style.cssText='display:block;margin-top:12px;color:#9bb2ff;font-weight:800'; $('status').appendChild(link);
+  } catch(err) {
+    show('Could not publish: '+err.message+'\n\nCheck repository permissions, Pages setup, token scope, and whether this tag already has an asset with the same filename.','error');
+  } finally {btn.disabled=false;}
+});
+</script>
+</body>
+</html>
